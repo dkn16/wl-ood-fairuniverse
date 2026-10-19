@@ -1,0 +1,6 @@
+# Tested: the competition image ayaga3540/fair_universe:v1.0 (Python 3.12.3) and NERSC Perlmutter (A100, CUDA 12)
+torch>=2.1          # tested 2.13.0+cu126
+numpy>=1.26         # tested 2.5.3
+scipy>=1.11         # tested 1.17.1
+scikit-learn>=1.3   # tested 1.9.1
+# kymatio 0.3.0 is vendored in wlpkg/vendor (scattering coefficients)

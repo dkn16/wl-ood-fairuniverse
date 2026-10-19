@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+# checkpoints, data and tables are not part of the repository (the model ZIP carries the inference assets)
+*.pt
+*.npy
+*.npz
+*.zip
+wlpkg/models/
+wlpkg/data/
+wlpkg/null/
+wlpkg/work/
+work/
+dist/
+logs/

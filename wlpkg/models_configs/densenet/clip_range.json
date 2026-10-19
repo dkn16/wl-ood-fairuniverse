@@ -1,0 +1,21 @@
+{
+ "param_names": [
+  "Om",
+  "S8",
+  "T_AGN",
+  "f0"
+ ],
+ "lo": [
+  0.0913,
+  0.6800662884601766,
+  7.203056264854967,
+  3.996662329882383e-05
+ ],
+ "hi": [
+  0.619,
+  0.9552162980184123,
+  8.497687926795333,
+  0.026404511930886655
+ ],
+ "note": "training-label range; DenseNet conditioning of the nuisance flow is clipped to it"
+}

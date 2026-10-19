@@ -1,0 +1,63 @@
+{
+ "cond": "none",
+ "name": "fm_uncond_xpred_clean_v1",
+ "param": "x",
+ "t_dist": "logit_normal",
+ "n_holdout": 20,
+ "steps": 60000,
+ "batch_size": 64,
+ "lr": 0.0002,
+ "warmup": 2000,
+ "ema": 0.9995,
+ "width": 128,
+ "workers": 8,
+ "ckpt_every": 5000,
+ "resume_every": 1000,
+ "log_every": 100,
+ "n_val_maps": 48,
+ "seed": 0,
+ "noise_sigma": 0.025819888974716113,
+ "init": null,
+ "label_mean": [
+  0.2902233600616455,
+  0.8134472370147705
+ ],
+ "label_std": [
+  0.10552118718624115,
+  0.066000796854496
+ ],
+ "map_std": 0.0282,
+ "t_scale": 1000.0,
+ "x_clip_train": 0.05,
+ "x_clip_infer": 0.001,
+ "train_noise_sigma": 0.0,
+ "in_ch": 2,
+ "block": 88,
+ "tile": [
+  88,
+  88
+ ],
+ "split_seed": 42,
+ "holdout_realizations": [
+  3,
+  26,
+  38,
+  46,
+  51,
+  62,
+  75,
+  79,
+  80,
+  88,
+  128,
+  165,
+  168,
+  179,
+  183,
+  210,
+  225,
+  227,
+  239,
+  245
+ ]
+}
