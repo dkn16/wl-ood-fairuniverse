@@ -1,0 +1,74 @@
+% Pipeline overview (standalone; compile with pdflatex, include figures/overview.pdf)
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{regfill}{HTML}{FDE7D4}
+\definecolor{regline}{HTML}{C8742E}
+\definecolor{flowfill}{HTML}{DCEAFB}
+\definecolor{flowline}{HTML}{2A78D6}
+\definecolor{statfill}{HTML}{F0EFEC}
+\definecolor{statline}{HTML}{8A8983}
+\definecolor{ink}{HTML}{222220}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[
+    font=\small, text=ink, >={Stealth[length=2.2mm]}, line width=0.6pt,
+    box/.style={draw, rounded corners=3pt, align=center, inner sep=4pt},
+    reg/.style={box, fill=regfill, draw=regline, text width=4.9cm},
+    flow/.style={box, fill=flowfill, draw=flowline, text width=4.9cm},
+    stat/.style={box, fill=statfill, draw=statline, text width=4.4cm},
+    outbox/.style={box, fill=white, draw=ink, text width=3.0cm},
+    arr/.style={->, draw=ink},
+    lab/.style={font=\footnotesize, fill=white, inner sep=1.5pt}
+  ]
+  % input
+  \node[inner sep=0pt, draw=statline] (map) at (0, 0) {\includegraphics[height=3.6cm]{overview_map.png}};
+  \node[below=3pt of map, font=\footnotesize, align=center] (maplab) {observed map\\(crop, $88$-px blocks)};
+
+  % regressors
+  \node[reg] (reg) at (5.0, 2.9) {\textbf{Parameter regressors}\\[3pt]
+    DenseNet ensemble:\\ $(\Omega_m, S_8, T_{\rm AGN}, f_0)$ + covariance\\[2pt]
+    ResNet-style ensemble:\\ $(\Omega_m, S_8)$ + covariance\\[2pt]
+    Low- and high-pass DenseNets:\\ $(\Omega_m, S_8, T_{\rm AGN}, f_0)$ from each part of the map};
+
+  % flows
+  \node[flow] (flow) at (5.0, -2.4) {\textbf{Flow matching models}\\[1pt]{\footnotesize 20 blocks of $88\times88$ px, integrated to the noise end}\\[3pt]
+    noisy and clean 4-parameter\\{\footnotesize (DenseNet parameters)}\\[2pt]
+    noisy 2-parameter\\{\footnotesize (ResNet-style parameters)}\\[2pt]
+    clean unconditional};
+
+  % statistics
+  \node[stat] (g2) at (13.0, 2.9) {\textbf{Group 2: regressors}\\[1pt] predicted covariance, epistemic uncertainty, split difference};
+  \node[stat] (g1) at (13.0, -2.4) {\textbf{Group 1: latent vectors $z$}\\[1pt] amplitude, power spectrum, PDF, scattering, phase statistics, environmental effects, edge statistic};
+  \node[stat] (g3) at (13.0, -5.9) {\textbf{Group 3: original map}\\[1pt] large-scale power spectrum};
+
+  % calibration and score
+  \node[outbox] (cal) at (17.9, 0.2) {\textbf{Calibration}\\[1pt]{\footnotesize fits on the predicted parameters, p-values against 2,020 null maps}};
+  \node[outbox] (fisher) at (17.9, -3.0) {\textbf{OoD score}\\[2pt] $-\sum_k \log p_k$\\[1pt]{\footnotesize over the 14 statistics}};
+
+  % map -> models
+  \draw[arr] (map.north) |- (reg.west);
+  \draw[arr] (map.east) -- ++(0.45,0) |- (flow.west);
+  \draw[arr] ($(map.east)+(0,-1.2)$) -- ++(0.8,0) |- (g3.west);
+  % conditioning
+  \draw[arr] (reg.south) -- node[lab, right] {predicted parameters (conditioning)} (flow.north);
+  % models -> statistics
+  \node[inner sep=0pt] (ell) at (9.25, 2.9) {\includegraphics[height=2.0cm]{overview_ellipse.png}};
+  \node[below=3pt of ell, font=\footnotesize, align=center] {$(\Omega_m, S_8)$:\\prediction + covariance};
+  \node[inner sep=0pt, draw=statline] (lat) at (9.15, -2.4) {\includegraphics[height=3.0cm]{overview_latent.png}};
+  \node[below=3pt of lat, font=\footnotesize, align=center] {latent $z$ of the same blocks\\(white noise for InD maps)};
+  \draw[arr] (reg.east) -- (ell.west);
+  \draw[arr] (ell.east) -- (g2.west);
+  \draw[arr] (flow.east) -- (lat.west);
+  \draw[arr] (lat.east) -- (g1.west);
+  % statistics -> calibration: one collecting line
+  \coordinate (bus) at ($(g1.east)+(0.45,0)$);
+  \draw (g2.east) -| (bus |- g3.east) -- (g3.east);
+  \draw (g1.east) -- (bus);
+  \draw[arr] (bus |- cal.west) -- (cal.west);
+  % covariates of the fits
+  \draw[arr, dashed, draw=regline] (reg.north) -- ++(0,0.5) -| node[lab, pos=0.25, above] {predicted parameters: covariates of the fits} (cal.north);
+  % calibration -> score
+  \draw[arr] (cal.south) -- node[lab, right] {$p_k$} (fisher.north);
+\end{tikzpicture}
+\end{document}

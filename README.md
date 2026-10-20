@@ -14,10 +14,14 @@ method. No information is shared between test maps.
 
 The full-step methods need about 25 GPU-seconds per map (≈ 70 GPU-hours for the 10,000 test maps), far beyond the final evaluation's
 single-GPU budget; the light versions integrate the same flows in a few second-order Adams–Bashforth steps, with null tables rebuilt
-from latents of the same integrator, and run in ≈ 3–4 h on one L40S. The twelve statistics were chosen on the InD null and a
-synthetic-shift benchmark; the two further statistics of the submitted model (the unconditional clean flow's ‖z‖²/n and the nuisance
-flow's latent PDF) were added for their gain on the public leaderboard (+0.015 at full steps), although the synthetic benchmark did not
-favour them (−0.005), which we regard as incomplete.
+from latents of the same integrator, and run in ≈ 3–4 h on one L40S.
+
+![Pipeline overview](docs/overview.png)
+
+*Pipeline overview, with fields from one in-distribution null map: the observed map (a crop with its 88-px blocks) goes to the
+parameter regressors and the flow matching models; the predicted parameters condition the flows and are the covariates of the
+calibration fits; the regressor outputs, the latent vectors z and the map itself give the three groups of statistics, whose p-values
+against the null maps are combined into the OoD score. Source: `docs/overview.tex` (field images from `tools/overview_images.py`).*
 
 ## Method
 
@@ -57,7 +61,8 @@ favour them (−0.005), which we regard as incomplete.
 | `training/flows/` | flow-matching training: `train_fm.py`, `fm_data.py`, `fm_common.py`, `conditional_unet.py`; `train_flows.sh` (the four flows), `submit_train_fm.sh` (Slurm auto-requeue) |
 | `training/regressors/` | DenseNet (`densenet/`, the exact snapshot that trained the shipped members; commands in `training_commands.json`), 4-member ensemble (`bnn_ensemble/`), low- / high-pass variants (`train_variant.py`, `variant_infer.py`) |
 | `training/benchmark/` | the 14 synthetic distortion families of the benchmark |
-| `tools/` | diagnostics used for the light version: ODE-solver comparison, network profiling and speed tests, Codabench probe and timing submissions |
+| `tools/` | diagnostics used for the light version: ODE-solver comparison, network profiling and speed tests, Codabench probe and timing submissions; the latent-space editing illustration (`latent_edit.py`, `latent_edit_figure.py`) and the overview's field images (`overview_images.py`) |
+| `docs/` | the pipeline overview figure (`overview.png`, TikZ source `overview.tex`) |
 
 ## Requirements
 
