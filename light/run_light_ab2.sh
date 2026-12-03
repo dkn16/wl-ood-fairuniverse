@@ -9,6 +9,7 @@ T=${WL_TEST:-${WL_DATA:-$REPO/data}/WIDE12H_bin2_2arcmin_kappa_test_phase2_new_v
 export PYTHONPATH=$CODE:$P/vendor PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=8 FM_DATA_DIR=$P/data FM_RUNS_DIR=$P/models FM_BLOCKS=20 WL_PKG=$P
 cd $P; echo "[$(date)] part $PART on $(hostname), job ${SLURM_JOB_ID}; specs $SPECS; variants $VARIANTS"
 if [ "$PART" = 1 ]; then SETS="null/heldout_maps.npy:2000000:null/work:1 null/extra_maps_a.npy:2002020:null/work_extra_a:1 null/extra_maps_b.npy:2004242:null/work_extra_b:1 work/bench/maps.npy::work/bench:0"; LSETS=null,extra_a,extra_b,bench
+  [ -n "$NO_BENCH" ] && { SETS=${SETS% work/bench*}; LSETS=null,extra_a,extra_b; }     # NO_BENCH=1: the null tables alone
 else SETS="$T::work/public_test:0"; LSETS=test; fi
 declare -A NAME=([B]=fm_cond4_xpred_v1 [A]=fm_cond_xpred_v2 [C]=fm_cond4_xpred_clean_v1 [U]=fm_uncond_xpred_clean_v1)
 for s in $SETS; do IFS=: read m nb w nm <<< "$s"; [ "$nm" = 1 ] && cdn=cond_dn0.npy || cdn=cond_dn4ens.npy; nbarg=""; [ -n "$nb" ] && nbarg="--noise_seed_base $nb"

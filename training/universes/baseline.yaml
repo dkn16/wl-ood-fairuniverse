@@ -1,0 +1,6 @@
+# Baseline Universe
+
+id: baseline
+description: "The training recipes of the shipped checkpoints"
+
+decisions: {}

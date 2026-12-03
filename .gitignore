@@ -12,3 +12,16 @@ wlpkg/work/
 work/
 dist/
 logs/
+
+# lightcone-cli
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.venv/
+.lightcone/
+_build/
+chats/
+
+# materialized outputs and declared inputs are versioned (git-annex), whatever their extension
+!results/**
+!data/**

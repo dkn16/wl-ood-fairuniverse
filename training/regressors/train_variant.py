@@ -64,6 +64,7 @@ def patch(variant):
 def argv_from(args_json, out_dir, seed):
     a = json.load(open(args_json)); a.update(out_dir=out_dir, seed=seed, resume="auto"); argv = []
     if os.environ.get("VARIANT_WORKERS"): a["workers"] = int(os.environ["VARIANT_WORKERS"])     # data-loader workers (CPU-bound filters)
+    if os.environ.get("VARIANT_EPOCHS"): a["epochs"] = int(os.environ["VARIANT_EPOCHS"])        # shorter schedule (smoke tests)
     for k, v in a.items():
         if v is None or v is False: continue
         argv += [f"--{k}"] if v is True else [f"--{k}", str(v)]

@@ -1,5 +1,6 @@
 """Shared simulation selection for CNN training, conversion and sampling."""
 import json
+import os
 from pathlib import Path
 
 
@@ -7,7 +8,7 @@ BASE = Path('/pscratch/sd/d/dkn16/fair_universe_wl')
 DATASETS = {
     'phase1': dict(dir=str(BASE / 'phase1'),
                    kappa='WIDE12H_bin2_2arcmin_kappa.npy', label='label.npy'),
-    'phase2': dict(dir=str(BASE / 'public_data'),
+    'phase2': dict(dir=os.environ.get('WL_DATA', str(BASE / 'public_data')),   # WL_DATA: the challenge's public data
                    kappa='WIDE12H_bin2_2arcmin_kappa_newrealization.npy',
                    label='label_newrealization.npy'),
 }

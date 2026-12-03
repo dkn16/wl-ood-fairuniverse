@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "output_id": "model",
+  "universe_id": "baseline",
+  "recipe": "bash light/astra_model.sh --statistics fourteen --integration ab2_477 --u-steps two --checkpoints /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/models --mask /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/data/WIDE12H_bin2_2arcmin_mask.npy --si-null /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/null/si_null.npz --null-features /pscratch/sd/d/dkn16/fair_universe_wl/light/GU_477_2/null_features.npz --u-null /pscratch/sd/d/dkn16/fair_universe_wl/light/GU_477_2/u_null.npz --out results/baseline/model.zip",
+  "definition_version": "sha256:55e03fb3e0a9571294def44287412de824413c2b82ce7dead28739974d76f1f4",
+  "env_version": "sha256:adce27ad201904b60793476663e0cd5e549958b56405c3f2a93d6222ba17caa1",
+  "data_version": "sha256:528abb0f2fb086c990667883631b89b1d2a195fa0fc21ea8fa191ada111b73d2",
+  "decisions": {
+    "statistic_set": "fourteen",
+    "flow_integration": "ab2_477",
+    "u_flow_steps": "two"
+  },
+  "input_versions": {
+    "checkpoints": "sha256:bb2ceed8d56495a63a92ef21e1b4677ea958d773d5ef9a7847fc04761b33185e",
+    "survey_mask": "sha256:ffe44ff93ad3122488fb18882dd457f337dc90c4e31306f50c4bb77aa8822da6",
+    "si_null": "sha256:60d88937dc8c1ed5efec3e2e2a05735b0a80e3c1c20e134b414a5123f6eea5f6",
+    "null_features": "sha256:52d5f32a77f3ecfec68ed6db69faff57f706a6411209f23fb64de235672625db",
+    "u_null": "sha256:fd465130b298f82f7c21c819a9887063603b2d0c7cdf0a17edcb42c8fea83d00"
+  },
+  "git_sha": "ec89715dd408de0e6e2d894ea391cb3cad41522b",
+  "git_remote": "https://github.com/dkn16/wl-ood-fairuniverse.git",
+  "lc_version": "0.5.1",
+  "hermeticity": {
+    "mechanism": "none",
+    "fs": "open",
+    "network": "allowed",
+    "landlock_abi": null,
+    "exec_allowlist_version": null
+  },
+  "started_at": "2026-12-03T22:17:35.135+00:00",
+  "finished_at": "2026-12-03T22:18:35.415+00:00",
+  "uv_version": "0.13.4",
+  "image": null
+}

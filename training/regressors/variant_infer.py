@@ -5,13 +5,13 @@ the 1.8 % of observed pixels outside the blocks left at 0 -- the same for every 
 complement of the noisy map (as in training). 4 flip views averaged; physical mean (N, 4) and covariance (N, 4, 4).
     python variant_infer.py <variant_dir> [--gpu 0] [--limit n]   -> <variant_dir>/infer.npz
 """
-import argparse, json, sys, time, numpy as np
+import argparse, json, os, sys, time, numpy as np
 from pathlib import Path
-PKG = Path(__file__).resolve().parents[2] / "wlpkg"; sys.path.insert(0, str(PKG / "pipeline"))
+PKG = Path(os.environ.get("WL_PKG", str(Path(__file__).resolve().parents[2] / "wlpkg"))); sys.path.insert(0, str(PKG / "pipeline"))
 import regressors as RG
 import fm_common as C
 DN = C.RUNS_DIR + "/fm_cond4_xpred_clean_v1/denoise/"
-O_OUT = "/pscratch/sd/d/dkn16/fair_universe_wl/bnn_runs/variants_261009/custom"   # custom-map outputs (also for the read-only package seed-0 model)
+O_OUT = os.environ.get("WL_VARIANT_OUT", "/pscratch/sd/d/dkn16/fair_universe_wl/bnn_runs/variants_261009/custom")   # custom-map outputs (also for the read-only package seed-0 model)
 
 
 def masked_lowpass(m, k, den, sig):

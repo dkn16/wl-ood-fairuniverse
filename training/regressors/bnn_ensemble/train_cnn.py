@@ -34,7 +34,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import Dataset, DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
-DATA_DIR = "/pscratch/sd/d/dkn16/fair_universe_wl/public_data"
+DATA_DIR = os.environ.get("WL_DATA", "/pscratch/sd/d/dkn16/fair_universe_wl/public_data")   # WL_DATA: the challenge's public data
 KAPPA_FILE = "WIDE12H_bin2_2arcmin_kappa_newrealization.npy"
 LABEL_FILE = "label_newrealization.npy"
 MASK_FILE = "WIDE12H_bin2_2arcmin_mask.npy"
@@ -48,7 +48,7 @@ NCOSMO, NREAL = 101, 256
 SHAPE = (1424, 176)
 NG = 30.0            # galaxies / arcmin^2 (fixed by the challenge)
 PIX_ARCMIN = 2.0
-NOISE_SIGMA = 0.4 / np.sqrt(2 * NG * PIX_ARCMIN**2)  # ~0.02582 per pixel
+NOISE_SIGMA = float(0.4 / np.sqrt(2 * NG * PIX_ARCMIN**2))  # ~0.02582 per pixel (a Python float: under NumPy 2 an np.float64 would upcast the float32 maps)
 PARAM_NAMES = ["Om", "S8", "T_AGN", "f0", "dz"]
 
 
