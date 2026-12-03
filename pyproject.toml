@@ -1,0 +1,8 @@
+[project]
+name = "wl-ood-fairuniverse"
+version = "0.0.1"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+required-version = ">=0.7"

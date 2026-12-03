@@ -1,0 +1,9 @@
+# Baseline Universe
+
+id: baseline
+description: "The submitted model GU_477_2: 14 statistics, AB2 with 4 / 7 / 7 / 2 steps (B / A / C / U), bf16 GroupNorm"
+
+decisions:
+  statistic_set: fourteen
+  flow_integration: ab2_477
+  u_flow_steps: two

@@ -1,0 +1,171 @@
+# ASTRA Analysis Specification
+
+version: "0.0.14"
+name: "Flow-matching latent statistics for OoD detection of weak-lensing maps"
+description: >
+  Submission to the FAIR Universe Weak Lensing ML Uncertainty Challenge, Phase 2
+  (out-of-distribution detection on HSC-like convergence maps). Each map is
+  scored on its own: test statistics built around conditional flow-matching
+  models, each with an empirical p-value against simulated in-distribution maps
+  processed by the same pipeline, combined by Fisher's method.
+
+  The product of this analysis is the model: the Codabench model ZIP that the
+  final evaluation runs (`Model().predict(test_data)`), holding the inference
+  code, the trained checkpoints and the null calibration tables. This first
+  record covers the packaging step only. Training of the regressors and flows
+  and the construction of the null tables (README, "Reproducing the submission
+  from scratch") are not yet recipes here: their products enter as declared
+  inputs.
+tags: [weak-lensing, out-of-distribution-detection, flow-matching, fair-universe]
+
+inputs:
+  - id: checkpoints
+    type: data
+    source: /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/models
+    description: >
+      Trained checkpoints, one directory per model: the DenseNet members
+      (`densenet/seed0-3`), the (Om, S8) ensemble (`bnn/seed0-3`), the low- /
+      high-pass DenseNets (`densenet_split/`), and the four flows
+      `fm_cond4_xpred_v1` (B, nuisance), `fm_cond_xpred_v2` (A, cosmology),
+      `fm_cond4_xpred_clean_v1` (C, clean signal) and
+      `fm_uncond_xpred_clean_v1` (U, unconditional clean signal). Produced by
+      `training/regressors/` and `training/flows/`.
+  - id: survey_mask
+    type: data
+    source: /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/data/WIDE12H_bin2_2arcmin_mask.npy
+    description: >
+      Survey mask of the 1424 x 176 maps, from the challenge's public data.
+  - id: si_null
+    type: data
+    source: /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/null/si_null.npz
+    description: >
+      Calibration table of the split-information statistic: the 4,444 fold-0
+      extension maps (`wlpkg/build_final_tables.py`). Independent of the flow
+      integration.
+  - id: null_features
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/light/GU_477_2/null_features.npz
+    description: >
+      Merged null feature table of the light variant with AB2 steps 4 / 7 / 7
+      (B / A / C) and bf16 GroupNorm: 2,020 held-out simulations plus 4,444
+      random training simulations, from latents of that same integrator
+      (`light/run_light_ab2.sh`, `light/light_tables.py`). Byte-identical for
+      the 12- and 14-statistic variants (`G_477`, `GU_477_2`). Lives on
+      scratch, which is purged.
+  - id: u_null
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/light/GU_477_2/u_null.npz
+    description: >
+      Null table of the unconditional clean flow's ||z||^2/n at 2 AB2 steps.
+      Only the 14-statistic model reads it. Lives on scratch, which is purged.
+
+outputs:
+  - id: model
+    type: data
+    format: zip
+    description: >
+      Codabench model ZIP of the light variant: `model.py` (the entry point,
+      written from `submission/model_full.py`), `wlpkg/pipeline` and
+      `wlpkg/vendor` (inference code), `wlpkg/models` (checkpoints),
+      `wlpkg/data` (mask) and `wlpkg/null` (calibration tables). With the
+      baseline decisions this is the submitted model `GU_477_2`.
+    inputs: [checkpoints, survey_mask, si_null, null_features, u_null]
+    decisions: [statistic_set, flow_integration, u_flow_steps]
+    recipe:
+      command: >-
+        bash light/astra_model.sh
+        --statistics {decisions.statistic_set}
+        --integration {decisions.flow_integration}
+        --u-steps {decisions.u_flow_steps}
+        --checkpoints {inputs.checkpoints}
+        --mask {inputs.survey_mask}
+        --si-null {inputs.si_null}
+        --null-features {inputs.null_features}
+        --u-null {inputs.u_null}
+        --out {output}
+      resources:
+        cpus: 2
+        memory: 4GB
+
+decisions:
+  statistic_set:
+    label: "Statistics combined into the OoD score"
+    rationale: >
+      The score is the unweighted sum of -log p over the statistics, so adding
+      a statistic changes every score. The two extra statistics need a fourth
+      flow (U) at test time, which costs network evaluations inside the final
+      evaluation's single-GPU budget.
+    default: fourteen
+    options:
+      fourteen:
+        label: "14 statistics (WL_STATS=final_cu)"
+        description: >
+          The twelve statistics plus the unconditional clean flow's ||z||^2/n
+          (polynomial order 4) and the nuisance flow's latent PDF. The
+          submitted model: 0.7621 on the final-evaluation page.
+      twelve:
+        label: "12 statistics (WL_STATS=final_c)"
+        description: >
+          Flows B, A and C only. 0.7408 on the final-evaluation page, 3 h 21
+          min on the L40S.
+  flow_integration:
+    label: "Reverse-ODE integration of the B / A / C flows"
+    rationale: >
+      The latents, and so every latent statistic, depend on the integrator and
+      its step count, and the null tables have to be built with the same one.
+      The step counts trade score against run time on the evaluation's single
+      GPU.
+    default: ab2_477
+    options:
+      ab2_477:
+        label: "AB2, 4 / 7 / 7 steps, bf16 GroupNorm"
+        description: >
+          Second-order Adams-Bashforth on the velocity, one network evaluation
+          per step (Euler first step), with GroupNorm on bf16 activations
+          (FM_GN_BF16=1; outputs change by 1.6e-3 against fp32).
+      ab2_365:
+        label: "AB2, 3 / 6 / 5 steps, bf16 GroupNorm"
+        excluded: true
+        excluded_reason: >
+          Lower public-test proxy (light/proxy.py) at 12 statistics: 0.7422
+          against 0.7459 for 4 / 7 / 7.
+      ab2_255:
+        label: "AB2, 2 / 5 / 5 steps, bf16 GroupNorm"
+        excluded: true
+        excluded_reason: >
+          Lower public-test proxy at 12 statistics: 0.7404 against 0.7459 for
+          4 / 7 / 7.
+      midpoint_full:
+        label: "Midpoint, 100 / 100 / 50 steps"
+        excluded: true
+        excluded_reason: >
+          About 25 GPU-seconds per map, about 70 GPU-hours for the 10,000 test
+          maps: far beyond the final evaluation's single-GPU budget. Its entry
+          point is `submission/model_full.py`.
+  u_flow_steps:
+    label: "AB2 steps of the unconditional clean flow U"
+    rationale: >
+      Enters only the 14-statistic model. Each step is one more network
+      evaluation per block, and the U null table is specific to the step
+      count.
+    default: two
+    options:
+      two:
+        label: "2 steps"
+        description: "The submitted model. Public-test proxy 0.7625."
+      one:
+        label: "1 step"
+        excluded: true
+        excluded_reason: "Public-test proxy 0.7496 against 0.7625 for 2 steps."
+      three:
+        label: "3 steps"
+        excluded: true
+        excluded_reason: "Public-test proxy 0.7596 against 0.7625 for 2 steps, at one more network evaluation."
+      five:
+        label: "5 steps"
+        excluded: true
+        excluded_reason: "Public-test proxy 0.7597 against 0.7625 for 2 steps, at three more network evaluations."
+      seven:
+        label: "7 steps"
+        excluded: true
+        excluded_reason: "Public-test proxy 0.7600 against 0.7625 for 2 steps, at five more network evaluations."
