@@ -1,0 +1,243 @@
+# ASTRA Analysis Specification
+
+version: "0.0.14"
+name: "Training of the regressors and flow-matching models"
+description: >
+  Training, from the challenge's public simulations, of every network the
+  out-of-distribution detector uses: the four DenseNet members, the four
+  members of the (Om, S8) deep ensemble, the low- and high-pass DenseNets of
+  the split-information statistic, and the four flow-matching models. Each
+  output is one checkpoint, a tar of the files the inference pipeline loads,
+  under the directory name the package expects in `wlpkg/models/`.
+
+  This directory is a project of its own; the parent analysis (`../astra.yaml`)
+  reads these checkpoints from `results/` to build the null tables and the
+  model ZIP.
+
+  No decision is declared yet. The training choices are fixed in the recipes
+  (`astra_regressor.sh`, `astra_flow.sh`, `flows/train_flows.sh`): DenseNet
+  growth 32 with a full-covariance Gaussian head, 80 epochs, four realisation
+  folds with split seed 42; x-prediction UNets of width 128, logit-normal time
+  sampling, 60,000 steps, 20 held-out realisations.
+tags: [weak-lensing, training, flow-matching]
+
+inputs:
+  - id: kappa_maps
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/WIDE12H_bin2_2arcmin_kappa_newrealization.npy
+    description: >
+      Noiseless training convergence maps of the challenge's public data:
+      101 cosmologies x 256 realisations, observed pixels only (float16).
+      Lives on scratch, which is purged.
+  - id: labels
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/label_newrealization.npy
+    description: >
+      Labels of the training maps: Om, S8, T_AGN, f0 and dz per map.
+  - id: survey_mask
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/WIDE12H_bin2_2arcmin_mask.npy
+    description: >
+      Survey mask of the 1424 x 176 maps.
+  - id: densenet_seed0_args
+    type: data
+    source: ../wlpkg/models_configs/densenet/seed0/args.json
+    description: >
+      Training arguments of DenseNet seed 0, which `regressors/train_variant.py`
+      reuses for the low- and high-pass DenseNets.
+
+outputs:
+  - id: densenet_seed0
+    type: data
+    format: tar
+    description: >
+      DenseNet member 0: predicts (Om, S8, T_AGN, f0) with a full-covariance
+      Gaussian head; validated on realisation fold 0 of 4, which it never trains
+      on. Files `densenet/seed0/{args.json,norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model densenet --seed 0
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: densenet_seed1
+    type: data
+    format: tar
+    description: >
+      DenseNet member 1: predicts (Om, S8, T_AGN, f0) with a full-covariance
+      Gaussian head; validated on realisation fold 1 of 4, which it never trains
+      on. Files `densenet/seed1/{args.json,norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model densenet --seed 1
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: densenet_seed2
+    type: data
+    format: tar
+    description: >
+      DenseNet member 2: predicts (Om, S8, T_AGN, f0) with a full-covariance
+      Gaussian head; validated on realisation fold 2 of 4, which it never trains
+      on. Files `densenet/seed2/{args.json,norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model densenet --seed 2
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: densenet_seed3
+    type: data
+    format: tar
+    description: >
+      DenseNet member 3: predicts (Om, S8, T_AGN, f0) with a full-covariance
+      Gaussian head; validated on realisation fold 3 of 4, which it never trains
+      on. Files `densenet/seed3/{args.json,norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model densenet --seed 3
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: bnn_seed0
+    type: data
+    format: tar
+    description: >
+      Member 0 of the (Om, S8) deep ensemble (5 cosmologies held out). Files
+      `bnn/seed0/{norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model bnn --seed 0
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: bnn_seed1
+    type: data
+    format: tar
+    description: >
+      Member 1 of the (Om, S8) deep ensemble (5 cosmologies held out). Files
+      `bnn/seed1/{norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model bnn --seed 1
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: bnn_seed2
+    type: data
+    format: tar
+    description: >
+      Member 2 of the (Om, S8) deep ensemble (5 cosmologies held out). Files
+      `bnn/seed2/{norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model bnn --seed 2
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: bnn_seed3
+    type: data
+    format: tar
+    description: >
+      Member 3 of the (Om, S8) deep ensemble (5 cosmologies held out). Files
+      `bnn/seed3/{norm.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model bnn --seed 3
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: densenet_lowpass
+    type: data
+    format: tar
+    description: >
+      DenseNet that sees only the masked Gaussian low-pass (sigma = 3 px) of the noisy map;
+      the recipe and realisation fold of DenseNet seed 0. Files
+      `densenet_split/low3_s0/{args.json,norm.json,variant.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask, densenet_seed0_args]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model lowpass --seed 0
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: densenet_highpass
+    type: data
+    format: tar
+    description: >
+      DenseNet that sees only the complement of the masked Gaussian low-pass (sigma = 3 px) of the noisy map;
+      the recipe and realisation fold of DenseNet seed 0. Files
+      `densenet_split/high3_s0/{args.json,norm.json,variant.json,best_model.pt}`.
+    inputs: [kappa_maps, labels, survey_mask, densenet_seed0_args]
+    recipe:
+      command: >-
+        bash astra_regressor.sh --model highpass --seed 0
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 8, memory: 48GB, gpus: 1}
+  - id: flow_b
+    type: data
+    format: tar
+    description: >
+      Nuisance flow B: noisy blocks, conditioned on (Om, S8, T_AGN, f0).
+      The non-EMA weights at step 60,000. Files
+      `fm_cond4_xpred_v1/{config.json,raw_step60000.pt}`. About 7 h on 4 A100s.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_flow.sh --run fm_cond4_xpred_v1 --weights raw
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 40, memory: 160GB, gpus: 4}
+  - id: flow_a
+    type: data
+    format: tar
+    description: >
+      Cosmology-only flow A: noisy blocks, conditioned on (Om, S8).
+      The non-EMA weights at step 60,000. Files
+      `fm_cond_xpred_v2/{config.json,raw_step60000.pt}`. About 7 h on 4 A100s.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_flow.sh --run fm_cond_xpred_v2 --weights raw
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 40, memory: 160GB, gpus: 4}
+  - id: flow_c
+    type: data
+    format: tar
+    description: >
+      Clean-signal flow C: noiseless blocks, conditioned on (Om, S8, T_AGN, f0).
+      The EMA weights at step 60,000. Files
+      `fm_cond4_xpred_clean_v1/{config.json,ema_step60000.pt}`. About 7 h on 4 A100s.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_flow.sh --run fm_cond4_xpred_clean_v1 --weights ema
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 40, memory: 160GB, gpus: 4}
+  - id: flow_u
+    type: data
+    format: tar
+    description: >
+      Unconditional clean-signal flow U: noiseless blocks, no conditioning.
+      The EMA weights at step 60,000. Files
+      `fm_uncond_xpred_clean_v1/{config.json,ema_step60000.pt}`. About 7 h on 4 A100s.
+    inputs: [kappa_maps, labels, survey_mask]
+    recipe:
+      command: >-
+        bash astra_flow.sh --run fm_uncond_xpred_clean_v1 --weights ema
+        --kappa {inputs.kappa_maps} --labels {inputs.labels}
+        --mask {inputs.survey_mask} --out {output}
+      resources: {cpus: 40, memory: 160GB, gpus: 4}
+
+decisions: {}

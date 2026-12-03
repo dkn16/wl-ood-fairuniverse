@@ -46,7 +46,7 @@ NCOSMO, NREAL = 101, 256
 SHAPE = (1424, 176)
 NG = 30.0            # galaxies / arcmin^2 (fixed by the challenge)
 PIX_ARCMIN = 2.0
-NOISE_SIGMA = 0.4 / np.sqrt(2 * NG * PIX_ARCMIN**2)  # ~0.02582 per pixel
+NOISE_SIGMA = float(0.4 / np.sqrt(2 * NG * PIX_ARCMIN**2))  # ~0.02582 per pixel (a Python float: under NumPy 2 an np.float64 would upcast the float32 maps)
 PARAM_NAMES = ["Om", "S8", "T_AGN", "f0", "dz"]
 
 

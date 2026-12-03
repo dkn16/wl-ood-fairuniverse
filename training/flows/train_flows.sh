@@ -22,5 +22,5 @@ case $RUN in
   *) echo "usage: bash train_flows.sh fm_cond4_xpred_v1 | fm_cond_xpred_v2 | fm_cond4_xpred_clean_v1 | fm_uncond_xpred_clean_v1"; exit 1 ;;
 esac
 echo "[$(date)] $RUN: $ARGS, $STEPS steps"
-${TORCHRUN:-torchrun} --standalone --nproc_per_node=${NGPU:-4} train_fm.py $ARGS --name $RUN --steps $STEPS --batch_size 64 --workers 8 --ckpt_every 5000
+${TORCHRUN:-torchrun} --standalone --nproc_per_node=${NGPU:-4} train_fm.py $ARGS --name $RUN --steps $STEPS --batch_size 64 --workers 8 --ckpt_every ${CKPT_EVERY:-5000}
 echo "[$(date)] done"

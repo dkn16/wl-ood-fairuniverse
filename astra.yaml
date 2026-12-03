@@ -11,55 +11,174 @@ description: >
 
   The product of this analysis is the model: the Codabench model ZIP that the
   final evaluation runs (`Model().predict(test_data)`), holding the inference
-  code, the trained checkpoints and the null calibration tables. This first
-  record covers the packaging step only. Training of the regressors and flows
-  and the construction of the null tables (README, "Reproducing the submission
-  from scratch") are not yet recipes here: their products enter as declared
-  inputs.
+  code, the trained checkpoints and the null calibration tables. It is built
+  from scratch in three stages: the networks are trained in `training/`, a
+  project of its own (`training/astra.yaml`), whose checkpoints are read here
+  from `training/results/`; `null_tables` rebuilds the calibration tables from
+  those checkpoints; `model` packages code, checkpoints and tables.
+
+  `training/` is a separate project rather than a nested sub-analysis because
+  lc 0.5.1 cannot build a nested spec. Materialize it first: `cd training &&
+  lc materialize <cluster>`, then `lc materialize <cluster>` here.
 tags: [weak-lensing, out-of-distribution-detection, flow-matching, fair-universe]
 
 inputs:
-  - id: checkpoints
-    type: data
-    source: /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/models
+  - id: densenet_seed0
+    type: analysis
+    ref: training
+    use_outputs: [densenet_seed0]
+    source: training/results/baseline/densenet_seed0.tar
     description: >
-      Trained checkpoints, one directory per model: the DenseNet members
-      (`densenet/seed0-3`), the (Om, S8) ensemble (`bnn/seed0-3`), the low- /
-      high-pass DenseNets (`densenet_split/`), and the four flows
-      `fm_cond4_xpred_v1` (B, nuisance), `fm_cond_xpred_v2` (A, cosmology),
-      `fm_cond4_xpred_clean_v1` (C, clean signal) and
-      `fm_uncond_xpred_clean_v1` (U, unconditional clean signal). Produced by
-      `training/regressors/` and `training/flows/`.
+      Checkpoint of the DenseNet member 0, an output of the training analysis.
+  - id: densenet_seed1
+    type: analysis
+    ref: training
+    use_outputs: [densenet_seed1]
+    source: training/results/baseline/densenet_seed1.tar
+    description: >
+      Checkpoint of the DenseNet member 1, an output of the training analysis.
+  - id: densenet_seed2
+    type: analysis
+    ref: training
+    use_outputs: [densenet_seed2]
+    source: training/results/baseline/densenet_seed2.tar
+    description: >
+      Checkpoint of the DenseNet member 2, an output of the training analysis.
+  - id: densenet_seed3
+    type: analysis
+    ref: training
+    use_outputs: [densenet_seed3]
+    source: training/results/baseline/densenet_seed3.tar
+    description: >
+      Checkpoint of the DenseNet member 3, an output of the training analysis.
+  - id: bnn_seed0
+    type: analysis
+    ref: training
+    use_outputs: [bnn_seed0]
+    source: training/results/baseline/bnn_seed0.tar
+    description: >
+      Checkpoint of the member 0 of the (Om, S8) deep ensemble, an output of the training analysis.
+  - id: bnn_seed1
+    type: analysis
+    ref: training
+    use_outputs: [bnn_seed1]
+    source: training/results/baseline/bnn_seed1.tar
+    description: >
+      Checkpoint of the member 1 of the (Om, S8) deep ensemble, an output of the training analysis.
+  - id: bnn_seed2
+    type: analysis
+    ref: training
+    use_outputs: [bnn_seed2]
+    source: training/results/baseline/bnn_seed2.tar
+    description: >
+      Checkpoint of the member 2 of the (Om, S8) deep ensemble, an output of the training analysis.
+  - id: bnn_seed3
+    type: analysis
+    ref: training
+    use_outputs: [bnn_seed3]
+    source: training/results/baseline/bnn_seed3.tar
+    description: >
+      Checkpoint of the member 3 of the (Om, S8) deep ensemble, an output of the training analysis.
+  - id: densenet_lowpass
+    type: analysis
+    ref: training
+    use_outputs: [densenet_lowpass]
+    source: training/results/baseline/densenet_lowpass.tar
+    description: >
+      Checkpoint of the low-pass DenseNet of the split-information statistic, an output of the training analysis.
+  - id: densenet_highpass
+    type: analysis
+    ref: training
+    use_outputs: [densenet_highpass]
+    source: training/results/baseline/densenet_highpass.tar
+    description: >
+      Checkpoint of the high-pass DenseNet of the split-information statistic, an output of the training analysis.
+  - id: flow_b
+    type: analysis
+    ref: training
+    use_outputs: [flow_b]
+    source: training/results/baseline/flow_b.tar
+    description: >
+      Checkpoint of the nuisance flow B, an output of the training analysis.
+  - id: flow_a
+    type: analysis
+    ref: training
+    use_outputs: [flow_a]
+    source: training/results/baseline/flow_a.tar
+    description: >
+      Checkpoint of the cosmology-only flow A, an output of the training analysis.
+  - id: flow_c
+    type: analysis
+    ref: training
+    use_outputs: [flow_c]
+    source: training/results/baseline/flow_c.tar
+    description: >
+      Checkpoint of the clean-signal flow C, an output of the training analysis.
+  - id: flow_u
+    type: analysis
+    ref: training
+    use_outputs: [flow_u]
+    source: training/results/baseline/flow_u.tar
+    description: >
+      Checkpoint of the unconditional clean-signal flow U, an output of the training analysis.
+  - id: kappa_maps
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/WIDE12H_bin2_2arcmin_kappa_newrealization.npy
+    description: >
+      Noiseless training convergence maps of the challenge's public data:
+      101 cosmologies x 256 realisations, observed pixels only (float16). The
+      null maps are drawn from them. Lives on scratch, which is purged.
+  - id: labels
+    type: data
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/label_newrealization.npy
+    description: >
+      Labels of the training maps: Om, S8, T_AGN, f0 and dz per map.
   - id: survey_mask
     type: data
-    source: /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/data/WIDE12H_bin2_2arcmin_mask.npy
+    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/WIDE12H_bin2_2arcmin_mask.npy
     description: >
-      Survey mask of the 1424 x 176 maps, from the challenge's public data.
-  - id: si_null
-    type: data
-    source: /global/cfs/cdirs/m4031/kangning/WL_datachallenge/wl_package/null/si_null.npz
-    description: >
-      Calibration table of the split-information statistic: the 4,444 fold-0
-      extension maps (`wlpkg/build_final_tables.py`). Independent of the flow
-      integration.
-  - id: null_features
-    type: data
-    source: /pscratch/sd/d/dkn16/fair_universe_wl/light/GU_477_2/null_features.npz
-    description: >
-      Merged null feature table of the light variant with AB2 steps 4 / 7 / 7
-      (B / A / C) and bf16 GroupNorm: 2,020 held-out simulations plus 4,444
-      random training simulations, from latents of that same integrator
-      (`light/run_light_ab2.sh`, `light/light_tables.py`). Byte-identical for
-      the 12- and 14-statistic variants (`G_477`, `GU_477_2`). Lives on
-      scratch, which is purged.
-  - id: u_null
-    type: data
-    source: /pscratch/sd/d/dkn16/fair_universe_wl/light/GU_477_2/u_null.npz
-    description: >
-      Null table of the unconditional clean flow's ||z||^2/n at 2 AB2 steps.
-      Only the 14-statistic model reads it. Lives on scratch, which is purged.
+      Survey mask of the 1424 x 176 maps.
 
 outputs:
+  - id: null_tables
+    type: data
+    format: tar
+    description: >
+      Calibration tables of the light variant, from latents of the same
+      integrator the model uses: `null_features.npz` (merged null features of
+      the 2,020 held-out simulations and 4,444 random training simulations),
+      `u_null.npz` (the unconditional clean flow's ||z||^2/n on the held-out
+      maps) and `si_null.npz` (the split-information statistic on the 4,444
+      fold-0 extension maps). About 1 h on one node with 4 A100s.
+    inputs: [densenet_seed0, densenet_seed1, densenet_seed2, densenet_seed3, bnn_seed0, bnn_seed1, bnn_seed2,
+             bnn_seed3, densenet_lowpass, densenet_highpass, flow_b, flow_a, flow_c, flow_u,
+             kappa_maps, labels, survey_mask]
+    decisions: [flow_integration, u_flow_steps]
+    recipe:
+      command: >-
+        bash light/astra_null_tables.sh
+        --integration {decisions.flow_integration}
+        --u-steps {decisions.u_flow_steps}
+        --kappa {inputs.kappa_maps}
+        --labels {inputs.labels}
+        --mask {inputs.survey_mask}
+        --checkpoint {inputs.densenet_seed0}
+        --checkpoint {inputs.densenet_seed1}
+        --checkpoint {inputs.densenet_seed2}
+        --checkpoint {inputs.densenet_seed3}
+        --checkpoint {inputs.bnn_seed0}
+        --checkpoint {inputs.bnn_seed1}
+        --checkpoint {inputs.bnn_seed2}
+        --checkpoint {inputs.bnn_seed3}
+        --checkpoint {inputs.densenet_lowpass}
+        --checkpoint {inputs.densenet_highpass}
+        --checkpoint {inputs.flow_b}
+        --checkpoint {inputs.flow_a}
+        --checkpoint {inputs.flow_c}
+        --checkpoint {inputs.flow_u}
+        --out {output}
+      resources: {cpus: 40, memory: 160GB, gpus: 4}
+
   - id: model
     type: data
     format: zip
@@ -67,9 +186,11 @@ outputs:
       Codabench model ZIP of the light variant: `model.py` (the entry point,
       written from `submission/model_full.py`), `wlpkg/pipeline` and
       `wlpkg/vendor` (inference code), `wlpkg/models` (checkpoints),
-      `wlpkg/data` (mask) and `wlpkg/null` (calibration tables). With the
-      baseline decisions this is the submitted model `GU_477_2`.
-    inputs: [checkpoints, survey_mask, si_null, null_features, u_null]
+      `wlpkg/data` (mask) and `wlpkg/null` (calibration tables). The baseline
+      decisions are those of the submitted model `GU_477_2`.
+    inputs: [densenet_seed0, densenet_seed1, densenet_seed2, densenet_seed3, bnn_seed0, bnn_seed1, bnn_seed2,
+             bnn_seed3, densenet_lowpass, densenet_highpass, flow_b, flow_a, flow_c, flow_u,
+             null_tables, survey_mask]
     decisions: [statistic_set, flow_integration, u_flow_steps]
     recipe:
       command: >-
@@ -77,11 +198,22 @@ outputs:
         --statistics {decisions.statistic_set}
         --integration {decisions.flow_integration}
         --u-steps {decisions.u_flow_steps}
-        --checkpoints {inputs.checkpoints}
         --mask {inputs.survey_mask}
-        --si-null {inputs.si_null}
-        --null-features {inputs.null_features}
-        --u-null {inputs.u_null}
+        --null-tables {inputs.null_tables}
+        --checkpoint {inputs.densenet_seed0}
+        --checkpoint {inputs.densenet_seed1}
+        --checkpoint {inputs.densenet_seed2}
+        --checkpoint {inputs.densenet_seed3}
+        --checkpoint {inputs.bnn_seed0}
+        --checkpoint {inputs.bnn_seed1}
+        --checkpoint {inputs.bnn_seed2}
+        --checkpoint {inputs.bnn_seed3}
+        --checkpoint {inputs.densenet_lowpass}
+        --checkpoint {inputs.densenet_highpass}
+        --checkpoint {inputs.flow_b}
+        --checkpoint {inputs.flow_a}
+        --checkpoint {inputs.flow_c}
+        --checkpoint {inputs.flow_u}
         --out {output}
       resources:
         cpus: 2

@@ -154,6 +154,28 @@ A100, peak memory ≈ 6 GB, ≈ 2 MB of temporary disk per map (chunks are sized
 The full-step method: `python wlpkg/predict.py --maps <maps.npy> --out result.json --gpus 4` (with `WL_STATS=final_c`; the null
 tables then come from `predict.py --null_mode` on the null sets, see `wlpkg/README.md`).
 
+### The same chain as a recorded analysis (ASTRA / Lightcone)
+
+`astra.yaml` and `training/astra.yaml` declare the chain above as inputs, outputs and decisions, one recipe per output, and
+[`lc`](https://github.com/LightconeResearch/lightcone-cli) builds it and records what each file was made from
+(`results/<universe>/.<output>.manifest.json`).
+
+| project | outputs | recipe |
+|---|---|---|
+| `training/` | 14 checkpoints, one tar each: `densenet_seed0..3`, `bnn_seed0..3`, `densenet_lowpass`, `densenet_highpass` (one GPU each), `flow_b`, `flow_a`, `flow_c`, `flow_u` (4 GPUs each) | `training/astra_regressor.sh`, `training/astra_flow.sh` |
+| repository root | `null_tables` (4 GPUs; steps 3-6 without the benchmark and public-test sets), `model` (step 8) | `light/astra_null_tables.sh`, `light/astra_model.sh` |
+
+```bash
+(cd training && lc materialize <cluster>)    # the checkpoints, from the public simulations
+lc materialize <cluster>                     # null tables from those checkpoints, then the model ZIP
+```
+
+The root project reads the checkpoints from `training/results/baseline/`. The decisions of the root record are the statistic
+set (14 or 12) and the integration steps of the flows; `universes/baseline.yaml` holds those of the submitted model. For runs
+longer than an allocation, export `WL_RUNS_DIR=<persistent directory>` before `lc compute launch`: training then resumes from
+its last checkpoint when the recipe is run again. `WL_FLOW_STEPS`, `WL_REGRESSOR_EPOCHS` and `WL_NULL_LIMIT` shorten the
+recipes for smoke tests.
+
 ## Diagnostics (`tools/`)
 
 `solver_compare.sh` / `solver_analyse.py`: latents of the first 200 null maps with Euler, midpoint, AB2 and the x-prediction multistep

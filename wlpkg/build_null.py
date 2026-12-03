@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC = "/pscratch/sd/d/dkn16/fair_universe_wl/public_data"      # the challenge's public training data (not part of the package)
+PUBLIC = os.environ.get("WL_DATA", "/pscratch/sd/d/dkn16/fair_universe_wl/public_data")      # the challenge's public training data (not part of the package)
 
 
 def extract():
