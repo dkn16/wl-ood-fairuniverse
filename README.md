@@ -166,12 +166,14 @@ tables then come from `predict.py --null_mode` on the null sets, see `wlpkg/READ
 | repository root | `null_tables` (4 GPUs; steps 3-6 without the benchmark and public-test sets), `model` (step 8) | `light/astra_null_tables.sh`, `light/astra_model.sh` |
 
 ```bash
-ln -s <directory of the challenge's public data> data/public    # once; see data/README.md
+ln -s <directory of the challenge's public data> data/public    # once; git ignores the link
 (cd training && lc materialize <cluster>)    # the checkpoints, from the public simulations
 lc materialize <cluster>                     # null tables from those checkpoints, then the model ZIP
 ```
 
-The root project reads the checkpoints from `training/results/baseline/`. The decisions of the root record are the statistic
+Both specs declare the public data by relative path, through `data/public`: `WIDE12H_bin2_2arcmin_kappa_newrealization.npy`,
+`label_newrealization.npy` and `WIDE12H_bin2_2arcmin_mask.npy` (the files are not stored in the repository; the manifests record
+their content hashes). The root project reads the checkpoints from `training/results/baseline/`. The decisions of the root record are the statistic
 set (14 or 12) and the integration steps of the flows; `universes/baseline.yaml` holds those of the submitted model. For runs
 longer than an allocation, export `WL_RUNS_DIR=<persistent directory>` before `lc compute launch`: training then resumes from
 its last checkpoint when the recipe is run again. `WL_FLOW_STEPS`, `WL_REGRESSOR_EPOCHS` and `WL_NULL_LIMIT` shorten the

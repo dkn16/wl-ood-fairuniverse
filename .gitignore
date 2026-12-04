@@ -25,5 +25,5 @@ chats/
 # materialized outputs and declared inputs are versioned (git-annex), whatever their extension
 !results/**
 !data/**
-# link to the directory that holds the challenge's public data (see data/README.md)
+# link to the directory that holds the challenge's public data (see README.md)
 /data/public
