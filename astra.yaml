@@ -123,19 +123,19 @@ inputs:
       Checkpoint of the unconditional clean-signal flow U, an output of the training analysis.
   - id: kappa_maps
     type: data
-    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/WIDE12H_bin2_2arcmin_kappa_newrealization.npy
+    source: data/public/WIDE12H_bin2_2arcmin_kappa_newrealization.npy
     description: >
       Noiseless training convergence maps of the challenge's public data:
       101 cosmologies x 256 realisations, observed pixels only (float16). The
-      null maps are drawn from them. Lives on scratch, which is purged.
+      null maps are drawn from them.
   - id: labels
     type: data
-    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/label_newrealization.npy
+    source: data/public/label_newrealization.npy
     description: >
       Labels of the training maps: Om, S8, T_AGN, f0 and dz per map.
   - id: survey_mask
     type: data
-    source: /pscratch/sd/d/dkn16/fair_universe_wl/public_data/WIDE12H_bin2_2arcmin_mask.npy
+    source: data/public/WIDE12H_bin2_2arcmin_mask.npy
     description: >
       Survey mask of the 1424 x 176 maps.
 

@@ -166,6 +166,7 @@ tables then come from `predict.py --null_mode` on the null sets, see `wlpkg/READ
 | repository root | `null_tables` (4 GPUs; steps 3-6 without the benchmark and public-test sets), `model` (step 8) | `light/astra_null_tables.sh`, `light/astra_model.sh` |
 
 ```bash
+ln -s <directory of the challenge's public data> data/public    # once; see data/README.md
 (cd training && lc materialize <cluster>)    # the checkpoints, from the public simulations
 lc materialize <cluster>                     # null tables from those checkpoints, then the model ZIP
 ```
